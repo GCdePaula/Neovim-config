@@ -4,11 +4,11 @@ Personal Neovim config, pure Lua. Plugin manager: lazy.nvim.
 
 ## External Dependencies
 
-LSP servers, treesitter parsers, and tools like ripgrep/fd are **not** managed by Neovim. They are declared in `~/.config/nix-darwin/home.nix` and installed via nix-darwin/home-manager. This is intentional to avoid auto-downloading binaries at runtime (supply chain concern).
+LSP servers, treesitter parsers, and tools like ripgrep/fd are **not** managed by Neovim. They are declared in `~/.config/nix-darwin/home/` (`packages.nix`, `neovim.nix`) and installed via nix-darwin/home-manager. This is intentional to avoid auto-downloading binaries at runtime (supply chain concern).
 
-- **LSP servers:** Declared as `home.packages` in home.nix. Configured via `vim.lsp.config()` / `vim.lsp.enable()` (Neovim 0.11+ native API). nvim-lspconfig provides base configs (cmd, filetypes, root_markers).
-- **Treesitter parsers:** Declared via `nvim-treesitter.withPlugins` in home.nix. `auto_install` is `false` in the nvim config.
-- **Adding a new LSP or parser:** Add it in home.nix first, rebuild with `darwin-rebuild`, then configure it in nvim if needed.
+- **LSP servers:** Declared as `home.packages` in `home/packages.nix`. Configured via `vim.lsp.config()` / `vim.lsp.enable()` (Neovim 0.11+ native API). nvim-lspconfig provides base configs (cmd, filetypes, root_markers).
+- **Treesitter parsers:** Declared via `nvim-treesitter.withPlugins` in `home/neovim.nix`. lazy.nvim resets the runtime path, so `performance.rtp.paths` in `lua/plugins.lua` adds them back; without it, highlighting silently falls back to regex.
+- **Adding a new LSP or parser:** Add it in `~/.config/nix-darwin/home/` first, rebuild with `darwin-rebuild`, then configure it in nvim if needed.
 
 ## Structure
 
@@ -30,9 +30,9 @@ lua/config/
   file_navigation/
     telescope.lua               Fuzzy finder (<space>f files, <space>g grep)
     yazi.lua                    File manager (<leader>_ open, <leader>- resume)
-lsp/                            File-based server configs (Neovim native convention)
-  clangd.lua                    UTF-16 offset encoding
-  lua_ls.lua                    Lua diagnostics + telemetry settings
+after/lsp/                      File-based server configs (after/ so they override nvim-lspconfig)
+  clangd.lua                    Apple's clangd + query-driver; UTF-16 offset encoding
+  lua_ls.lua                    Lua 5.4 runtime, diagnostics + telemetry settings
   texlab.lua                    LaTeX build + forward search (Skim)
 ```
 
@@ -42,7 +42,7 @@ lsp/                            File-based server configs (Neovim native convent
 - Each plugin gets its own file under `lua/config/` returning a lazy.nvim plugin spec table.
 - Leader key is `,`.
 - LSP keybindings are set via an `LspAttach` autocmd in `on_attach.lua`, loaded from `init.lua`.
-- Per-server LSP config goes in `lsp/<server>.lua` files at the nvim root (Neovim's native convention). Simple servers need no file — nvim-lspconfig provides defaults. All servers are enabled in `lua/config/lsp/init.lua`.
+- Per-server LSP config goes in `after/lsp/<server>.lua`. Not plain `lsp/`: nvim-lspconfig comes later on the runtime path, so its defaults would silently win. Simple servers need no file — nvim-lspconfig provides defaults. All servers are enabled in `lua/config/lsp/init.lua`.
 - Colorschemes live in `lua/config/colors/`; swap by uncommenting in `plugins.lua`.
 - Lua runtime is set to 5.4 (not LuaJIT) in lua_ls config -- this is intentional.
 

@@ -10,11 +10,11 @@
 
 1. Add the server's nix package to `home.packages` in `~/.config/nix-darwin/home/packages.nix` and rebuild (`darwin-rebuild`).
 2. Add the server name to the `vim.lsp.enable()` list in `lua/config/lsp/init.lua`.
-3. If it needs custom settings, create a `lsp/<server>.lua` file at the nvim root returning a config table. Simple servers need no file — nvim-lspconfig provides defaults.
+3. If it needs custom settings, create an `after/lsp/<server>.lua` file returning a config table. Simple servers need no file — nvim-lspconfig provides defaults.
 
 ## Adding a new treesitter parser
 
-1. Add the parser to the `nvim-treesitter.withPlugins` list in `~/.config/nix-darwin/home.nix` and rebuild.
+1. Add the parser to the `nvim-treesitter.withPlugins` list in `~/.config/nix-darwin/home/neovim.nix` and rebuild.
 2. No changes needed in the nvim config — nix provides the parser, treesitter picks it up automatically.
 
 ## Modifying keybindings
