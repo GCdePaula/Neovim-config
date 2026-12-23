@@ -2,7 +2,9 @@ vim.api.nvim_create_autocmd('LspAttach', {
   callback = function(args)
     local bufnr = args.buf
     local bufmap = function(mode, lhs, rhs, desc)
-      vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, desc = desc })
+      -- nowait: Neovim has built-in grn/gra/grr/gri maps, so a plain `gr` would
+      -- otherwise pause for 'timeoutlen' waiting for another key
+      vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, desc = desc, nowait = true })
     end
     bufmap('n', 'gD', vim.lsp.buf.declaration, 'LSP: Go to declaration')
     bufmap('n', 'gd', vim.lsp.buf.definition, 'LSP: Go to definition')

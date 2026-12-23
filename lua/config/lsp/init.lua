@@ -22,10 +22,10 @@ return {
       'dockerls',
       'lua_ls',
       'nil_ls',
-      'solidity_ls',
       'superhtml',
       'taplo',
       'texlab',
+      'tinymist',
     })
   end,
 }

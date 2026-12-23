@@ -6,11 +6,9 @@ return {
   event = { 'BufReadPost', 'BufNewFile' },
 
   config = function()
-    -- Parsers are provided by nix (home/neovim.nix), not installed by treesitter
-    -- Modern nvim-treesitter no longer has the configs module;
-    -- highlighting is enabled by default when parsers are available.
-    -- Ensure highlight is on and regex highlighting is off:
-    vim.treesitter.start = vim.treesitter.start -- ensure autostart
+    -- Parsers and queries are provided by nix (home/neovim.nix) and put on the
+    -- runtime path in lua/plugins.lua. Highlighting has to be started per
+    -- buffer; pcall because not every filetype has a parser.
     vim.api.nvim_create_autocmd('FileType', {
       callback = function(args)
         pcall(vim.treesitter.start, args.buf)

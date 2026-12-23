@@ -53,5 +53,17 @@ require("lazy").setup {
     -- statusline
     require "config.lualine",
 
-  }
+  },
+
+  performance = {
+    rtp = {
+      -- lazy.nvim resets the runtime path, which would hide the nix-managed
+      -- treesitter parsers and queries. Match only nvim-treesitter*: nix also
+      -- installs a telescope here that must not shadow the one lazy manages.
+      paths = vim.fn.glob(vim.fn.stdpath('data') .. '/site/pack/hm/start/nvim-treesitter*', true, true),
+    },
+  },
+
+  -- No plugin needs luarocks; don't let lazy.nvim download and build it.
+  rocks = { enabled = false },
 }
